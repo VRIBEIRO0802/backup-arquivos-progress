@@ -1,0 +1,547 @@
+/***************************************************************************
+**
+**     Define Vari†veis e Forms
+**
+***************************************************************************/
+{include/i_fnctrad.i}
+
+{include/tt-edit.i} 
+def var h-acomp                 as handle  no-undo.
+def var c-selecao               as char format "x(08)" no-undo.
+def var c-classifica            as char format "x(13)" no-undo.
+def var c-parametro             as char format "x(12)" no-undo.
+def var c-impressao             as char format "x(11)" no-undo.
+def var c-destino               as char no-undo.
+DEF VAR c-sit-prazo             AS CHAR NO-UNDO.
+DEF VAR c-moeda                 AS CHAR NO-UNDO.
+def var c-desc-labeltot-clas2   as char no-undo format "x(38)".
+def var c-desc-labelsaldo-clas2 as char no-undo format "x(38)".
+DEF VAR c-ipi                   AS CHAR no-undo format "x(01)".
+DEF VAR c-desc-classifica       AS CHAR NO-UNDO FORMAT "x(80)".
+DEF VAR c-desc-estab            AS CHAR NO-UNDO FORMAT "x(30)".
+DEF VAR c-desc-item             AS CHAR NO-UNDO FORMAT "x(60)".
+def var l-comprador             as log no-undo.
+def var l-fornecedor            as log no-undo. 
+def var l-deposito              as log no-undo.
+def var l-preco-bruto           as log     no-undo.
+def var i-dia                   as integer no-undo format "99".
+def var i-mes                   as integer no-undo format "99".
+def var i-ano                   as integer no-undo format "9999".
+def var i-dias-atraso           as integer no-undo format ">>9-".
+def var de-total-geral          as decimal no-undo format ">>>>>>,>>>,>>9.99".
+def var de-total-ordem          as decimal no-undo format ">>>>>>,>>>,>>9.99".
+def var de-tot-ordem            as decimal no-undo format ">>>>>>,>>>,>>9.99".
+def var de-tot-geral            as decimal no-undo format ">>>>>>,>>>,>>9.99".
+def var de-tot-estabel          as decimal no-undo format ">>>>>>,>>>,>>9.99".
+def var de-tot-clas2            as decimal no-undo format ">>>>>>,>>>,>>9.99".
+def var de-sub-ordem            as decimal no-undo format ">>>>>>,>>>,>>9.99".
+def var de-saldo-total          as decimal no-undo format ">>>>>>,>>>,>>9.99".
+def var de-valor-ipi            as decimal no-undo format ">>>>>>,>>9.99".
+def var de-valor-ipi-aux        as decimal no-undo format ">>>>>>,>>9.99".
+def var de-preco-unit           as decimal no-undo format ">>>>>>,>>9.99".
+def var de-preco-merc           as decimal no-undo format ">>>>>>>>,>>9.99".
+def var de-preco-total          as decimal no-undo format ">>>>>>>>,>>9.99".
+def var de-preco-orig           as decimal no-undo format ">>>>>>>>,>>9.99".
+def var de-sub-total            as decimal no-undo format ">>>>>,>>>,>>9.99".
+def var de-saldo-ordem          as decimal no-undo format ">>>>>,>>>,>>9.99".
+def var de-saldo-geral          as decimal no-undo format ">>>>>,>>>,>>9.99".
+def var de-saldo-estabel        as decimal no-undo format ">>>>>,>>>,>>9.99".
+def var de-saldo-clas2          as decimal no-undo format ">>>>>,>>>,>>9.99".
+def var de-total                as decimal no-undo format ">>>>>>,>>>,>>9.99".
+def var de-conta                as decimal no-undo.
+def var de-quant-saldo          like prazo-compra.quant-saldo no-undo.
+def var de-quantidade           like prazo-compra.quantidade no-undo. 
+def var da-data                 as date no-undo format "99/99/9999".
+
+DEF VAR cod-empresa             LIKE empresa.ep-codigo NO-UNDO.
+DEF VAR h_api_cta_ctbl          AS HANDLE NO-UNDO.
+DEF VAR h_api_ccusto            AS HANDLE NO-UNDO.
+DEF VAR c-ct-codigo             AS CHARACTER NO-UNDO FORMAT "x(20)".
+DEF VAR c-ct-desc               AS CHARACTER NO-UNDO.
+DEF VAR c-sc-codigo             AS CHARACTER NO-UNDO FORMAT "x(20)".
+DEF VAR c-sc-desc               AS CHARACTER NO-UNDO.
+DEF VAR v_num_tip_cta_ctbl      AS INTEGER   NO-UNDO.
+DEF VAR v_num_sit_cta_ctbl      AS INTEGER   NO-UNDO.
+DEF VAR v_ind_finalid_cta       AS CHARACTER NO-UNDO.
+DEF VAR c-formato-conta         AS CHARACTER NO-UNDO.
+DEF VAR c-formato-ccusto        AS CHARACTER NO-UNDO.
+
+DEFINE VARIABLE lb-aux1         AS CHARACTER  NO-UNDO. /* Vari†vel auxiliar 1 para a traduá∆o de label */
+DEFINE VARIABLE lb-aux2         AS CHARACTER  NO-UNDO. /* Vari†vel auxiliar 1 para a traduá∆o de label */
+
+/* Traduá∆o */
+DEFINE VARIABLE c-format-logical  AS CHARACTER  INITIAL "Sim/N∆o" NO-UNDO. /* FORMAT Sim/N∆o */
+DEFINE VARIABLE c-traducao-natureza AS CHAR FORMAT "x(10)" NO-UNDO.
+DEFINE VARIABLE c-traducao-situacao AS CHAR FORMAT "x(14)" NO-UNDO.
+DEFINE VARIABLE c-header-f-ordem-parc AS CHARACTER         NO-UNDO.
+DEFINE VARIABLE c-sim                 AS CHARACTER         NO-UNDO.
+DEFINE VARIABLE c-nao                 AS CHARACTER         NO-UNDO.
+
+
+&if "{&FNC_MULTI_IDIOMA}" = "Yes" &then
+    {utp/ut-liter.i "Sim/N∆o" * }
+    ASSIGN c-format-logical = TRIM(RETURN-VALUE).
+&endif    
+
+
+def temp-table tt_log_erro no-undo
+    field ttv_num_cod_erro  as integer   format ">>>>,>>9" label "Nﬂmero"         column-label "Nﬂmero"
+    field ttv_des_msg_ajuda as character format "x(40)"    label "Mensagem Ajuda" column-label "Mensagem Ajuda"
+    field ttv_des_msg_erro  as character format "x(60)"    label "Mensagem Erro"  column-label "Inconsistància".
+
+DEFINE TEMP-TABLE tt-impr-ordem no-undo /*like ordem-compra*/
+    FIELD numero-ordem   LIKE ordem-compra.numero-ordem
+    FIELD cod-estabel    LIKE ordem-compra.cod-estabel
+    FIELD dep-almoxar    LIKE ordem-compra.dep-almoxar
+    FIELD cod-emitente   LIKE ordem-compra.cod-emitente
+    FIELD cod-comprado   LIKE ordem-compra.cod-comprado
+    FIELD requisitante   LIKE ordem-compra.requisitante
+    FIELD cod-unid-negoc LIKE ordem-compra.cod-unid-negoc
+    FIELD nr-processo    LIKE ordem-compra.nr-processo
+    FIELD it-codigo      LIKE ordem-compra.it-codigo
+    FIELD data-emissao   LIKE ordem-compra.data-emissao
+    FIELD num-pedido     LIKE ordem-compra.num-pedido
+    FIELD natureza       LIKE ordem-compra.natureza
+    FIELD origem         LIKE ordem-compra.origem 
+    FIELD situacao       LIKE ordem-compra.situacao
+    FIELD op-codigo      LIKE ordem-compra.op-codigo
+    FIELD cod-cond-pag   LIKE ordem-compra.cod-cond-pag
+    FIELD ct-codigo      LIKE ordem-compra.ct-codigo
+    FIELD sc-codigo      LIKE ordem-compra.sc-codigo
+    FIELD narrativa      LIKE ordem-compra.narrativa 
+    FIELD codigo-ipi     LIKE ordem-compra.codigo-ipi  
+    FIELD preco-unit     LIKE ordem-compra.preco-unit  
+    FIELD aliquota-icm   LIKE ordem-compra.aliquota-icm
+    FIELD aliquota-ipi   LIKE ordem-compra.aliquota-ipi
+    FIELD mo-codigo      LIKE ordem-compra.mo-codigo   
+    FIELD perc-descto    LIKE ordem-compra.perc-descto 
+    FIELD nr-contrato    LIKE ordem-compra.nr-contrato
+    FIELD c-origem       AS CHAR FORMAT "x(12)"
+    FIELD c-situacao     AS CHAR FORMAT "x(14)"
+    FIELD c-natureza     AS CHAR FORMAT "x(14)"
+    FIELD desc-item      LIKE ITEM.desc-item
+    FIELD narrativa-item LIKE ITEM.narrativa
+    FIELD un             LIKE ITEM.un
+    FIELD fm-codigo      LIKE ITEM.fm-codigo
+    FIELD ge-codigo      LIKE ITEM.ge-codigo
+    FIELD nome-abrev     LIKE emitente.nome-abrev
+    FIELD cod-gr-forn    LIKE emitente.cod-gr-forn
+    FIELD desc-estab     LIKE estabelec.nome
+    FIELD end-entrega    LIKE pedido-compr.end-entrega
+    FIELD parcela        LIKE prazo-compra.parcela     
+    FIELD sit-prazo      LIKE prazo-compra.situacao   
+    FIELD data-entrega   LIKE prazo-compra.data-entrega
+    FIELD data-orig      LIKE prazo-compra.data-orig
+    FIELD quant-receb    LIKE prazo-compra.quant-receb 
+    FIELD quant-saldo    LIKE prazo-compra.quant-saldo 
+    FIELD quantidade     LIKE prazo-compra.quantidade
+    FIELD c-sit-prazo    AS CHAR FORMAT "x(3)"
+    FIELD prazo-compra-enviada AS CHAR
+    field data-atualiz   LIKE ordem-compra.data-atualiz
+    FIELD hora-atualiz   LIKE ordem-compra.hora-atualiz
+    FIELD usuario        LIKE ordem-compra.usuario
+    FIELD dat-ordem      LIKE ordem-compra.dat-ordem
+    FIELD data-pedido    LIKE pedido-compr.data-pedido.
+       
+form skip(01)
+      c-parametro       no-label colon 02 skip(1)
+      "Situaá∆o das Ordens:"     colon 02    "Saldos:"  AT 45 skip(1)
+      tt-param.l-naocot          colon 26    tt-param.l-zero    COLON 60 skip
+      tt-param.l-confir          colon 26    tt-param.l-total   COLON 60 skip
+      tt-param.l-emcota          colon 26    tt-param.l-parcial COLON 60 skip
+      tt-param.l-cotada          colon 26 skip
+      tt-param.l-termin          colon 26 skip
+      tt-param.l-elimin          colon 26 "Origem"  AT 50 skip
+      tt-param.l-manual          colon 60 skip
+      tt-param.l-dep             colon 60 skip
+      tt-param.l-indep           colon 60 skip(1)
+      tt-param.l-nar-item        colon 40 skip
+      tt-param.l-nar-ordem       colon 40 skip
+      tt-param.l-impr-mat-uneg   colon 40 skip
+      tt-param.l-desconsidera-cn colon 40 skip(1)
+      tt-param.i-moeda           label "Moeda" COLON 20 "-" tt-param.c-desc-moeda no-label
+      tt-param.c-conversao       label "Convers∆o" COLON 55 skip
+      tt-param.da-conv           label "Data Convers∆o" COLON 55 SKIP(1)
+      c-selecao                  no-label colon 02 skip(1) 
+      tt-param.c-estabelec-i     colon 26 "|< >|"         colon 47
+      tt-param.c-estabelec-f     no-label                 colon 57 skip
+      tt-param.c-familia1-i      label "Fam°lia 1"        colon 26 "|< >|"  colon 47
+      tt-param.c-familia1-f      no-label                 colon 57 skip
+      tt-param.c-familia2-i      label "Fam°lia 2"        colon 26 "|< >|"  colon 47
+      tt-param.c-familia2-f      no-label                 colon 57 skip
+      tt-param.i-grupo-estoq-i   label "Grupo Estoque"    colon 26 "|< >|"  colon 47
+      tt-param.i-grupo-estoq-f   no-label                 colon 57 skip
+      tt-param.c-item-i          label "Item"             colon 26 "|< >|"  colon 47
+      tt-param.c-item-f          no-label                 colon 57 skip
+      tt-param.c-descricao-i     label "Descriá∆o"        colon 26 "|< >|"  colon 47
+      tt-param.c-descricao-f     no-label                 colon 57 skip
+      tt-param.i-grupo-fornec-i  label "Grupo Fornecedor" colon 26 "|< >|"  colon 47
+      tt-param.i-grupo-fornec-f  no-label                 colon 57 skip
+      tt-param.i-fornec-i        label "Fornecedor"       colon 26 "|< >|"  colon 47
+      tt-param.i-fornec-f        no-label                 colon 57 skip
+      tt-param.c-nome-abrev-i    label "Nome Abrev"       colon 26 "|< >|"  colon 47
+      tt-param.c-nome-abrev-f    no-label                 colon 57 skip
+      tt-param.c-unid-neg-i      label "UNeg"             colon 26 "|< >|"  colon 47
+      tt-param.c-unid-neg-f      no-label                 colon 57 skip
+      tt-param.c-comprador1-i    label "Comprador 1"      colon 26 "|< >|"  colon 47
+      tt-param.c-comprador1-f    no-label                 colon 57 skip
+      tt-param.c-comprador2-i    label "Comprador 2"      colon 26 "|< >|"  colon 47
+      tt-param.c-comprador2-f    no-label                 colon 57 skip
+      tt-param.i-nr-processo-i   label "Processo Compra"  colon 26 "|< >|"  colon 47
+      tt-param.i-nr-processo-f   no-label                 colon 57 skip
+      tt-param.c-requis-i        label "Requisitante"     colon 26 "|< >|"  colon 47
+      tt-param.c-requis-f        no-label                 colon 57 skip
+      tt-param.i-ordem-i         label "Ordem"            colon 26 "|< >|"  colon 47
+      tt-param.i-ordem-f         no-label                 colon 57 skip
+      tt-param.da-emissao-i      label "Data Emiss∆o"     colon 26 "|< >|"  colon 47
+      tt-param.da-emissao-f      no-label                 colon 57 skip
+      tt-param.da-pedido-i       label "Data Pedido"      colon 26 "|< >|"  colon 47
+      tt-param.da-pedido-f       no-label                 colon 57 skip
+      tt-param.da-entrega-i      label "Data Entrega"     colon 26 "|< >|"  colon 47
+      tt-param.da-entrega-f      no-label                 colon 57 skip
+      tt-param.c-depos-i         label "Dep¢sito"         colon 26 "|< >|"  colon 47
+      tt-param.c-depos-f         no-label                 colon 57 skip
+      tt-param.c-custo-i         label "Centro Custo"     colon 26 "|< >|"  colon 47
+      tt-param.c-custo-f         no-label                 colon 57 skip(1)
+      c-classifica               no-label colon 02 skip(1)
+      c-desc-classifica          no-label colon 10 skip(1)
+      c-impressao                no-label colon 02 skip(1)
+      c-destino                  colon 26
+      " - ":U
+      tt-param.arquivo           no-label format "x(60)":U skip
+      tt-param.usuario           colon 26 skip(1)
+      with no-box side-labels width 132 stream-io frame f-parametros.
+
+ /* --- Inicio traduá∆o FORM f-parametros --- */
+ /* Traduá∆o de Labels */
+ {utp/ut-liter.i "N∆o Confirmadas" * }
+ ASSIGN tt-param.l-naocot:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Confirmadas" * }
+ ASSIGN tt-param.l-confir:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Em Cotaá∆o" * }
+ ASSIGN tt-param.l-emcota:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Cotadas" * }
+ ASSIGN tt-param.l-cotada:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Recebidas" * }
+ ASSIGN tt-param.l-termin:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Eliminadas" * }
+ ASSIGN tt-param.l-elimin:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Saldo Zero" * }
+ ASSIGN tt-param.l-zero:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Pendentes Total" * }
+ ASSIGN tt-param.l-total:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Pendentes Parcial" * }
+ ASSIGN tt-param.l-parcial:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Manual" * }
+ ASSIGN tt-param.l-manual:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Dependente" * }
+ ASSIGN tt-param.l-dep:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Independente" * }
+ ASSIGN tt-param.l-indep:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Narrativa do Item" * }
+ ASSIGN tt-param.l-nar-item:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Narrativa da Ordem" * }
+ ASSIGN tt-param.l-nar-ordem:label = TRIM(RETURN-VALUE).     
+ {utp/ut-liter.i "Imprime Matriz de Unidade de Neg¢cio" * }
+ ASSIGN tt-param.l-impr-mat-uneg:label = TRIM(RETURN-VALUE)
+        tt-param.l-impr-mat-uneg:FORMAT = c-format-logical.
+ {utp/ut-liter.i "Desconsidera_Contratos" * }        
+ assign tt-param.l-desconsidera-cn:label = trim(return-value)
+        tt-param.l-desconsidera-cn:format = c-format-logical.
+ {utp/ut-liter.i "Moeda" * }
+ ASSIGN tt-param.i-moeda:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Convers∆o" * }
+ ASSIGN tt-param.c-conversao:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Data Convers∆o" * }
+ ASSIGN tt-param.da-conv:label = TRIM(RETURN-VALUE).
+
+ /* Seleá∆o */
+ {utp/ut-liter.i "Estabelecimento" * }
+ ASSIGN tt-param.c-estabelec-i:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Fam°lia" * }
+ ASSIGN tt-param.c-familia1-i:label = TRIM(RETURN-VALUE) + " 1".
+ {utp/ut-liter.i "Fam°lia"  * }
+ ASSIGN tt-param.c-familia2-i:label = TRIM(RETURN-VALUE) + " 2".
+ {utp/ut-liter.i "Grupo Estoque" * }
+ ASSIGN tt-param.i-grupo-estoq-i:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Item" * }
+ ASSIGN tt-param.c-item-i:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Descriá∆o" * }
+ ASSIGN tt-param.c-descricao-i:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Grupo Fornecedor" * }
+ ASSIGN tt-param.i-grupo-fornec-i:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Fornecedor" * }
+ ASSIGN tt-param.i-fornec-i:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Nome Abrev"  * }
+ ASSIGN tt-param.c-nome-abrev-i:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "UNeg" * }
+ ASSIGN tt-param.c-unid-neg-i:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Comprador"  * }
+ ASSIGN tt-param.c-comprador1-i:label = TRIM(RETURN-VALUE) + " 1".
+ {utp/ut-liter.i "Comprador"  * }
+ ASSIGN tt-param.c-comprador2-i:label = TRIM(RETURN-VALUE) + " 2".
+ {utp/ut-liter.i "Processo Compra"   * }
+ ASSIGN tt-param.i-nr-processo-i:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Requisitante"  * }
+ ASSIGN tt-param.c-requis-i:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Ordem"  * }
+ ASSIGN tt-param.i-ordem-i:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Data Emiss∆o"  * }
+ ASSIGN tt-param.da-emissao-i:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Data Pedido"  * }
+ ASSIGN tt-param.da-pedido-i:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Data Entrega"  * }
+ ASSIGN tt-param.da-entrega-i:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Dep¢sito"  * }
+ ASSIGN tt-param.c-depos-i:label = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i "Centro Custo"  * }
+ ASSIGN tt-param.c-custo-i:label = TRIM(RETURN-VALUE).
+ 
+ {utp/ut-liter.i SIM * r}
+ ASSIGN c-sim = TRIM(RETURN-VALUE).
+ {utp/ut-liter.i N«O * r}
+ ASSIGN c-nao = TRIM(RETURN-VALUE).
+ 
+ /* Traduá∆o de Format dos campos */
+ ASSIGN tt-param.l-naocot:FORMAT = c-format-logical
+        tt-param.l-confir:FORMAT = c-format-logical
+        tt-param.l-zero:FORMAT = c-format-logical
+        tt-param.l-emcota:format = c-format-logical
+        tt-param.l-cotada:format = c-format-logical
+        tt-param.l-termin:format = c-format-logical
+        tt-param.l-elimin:format = c-format-logical
+        tt-param.l-manual:format = c-format-logical
+        tt-param.l-dep:format = c-format-logical
+        tt-param.l-indep:format = c-format-logical
+        tt-param.l-total:format = c-format-logical
+        tt-param.l-parcial:format = c-format-logical
+        tt-param.l-nar-item:format = c-format-logical
+        tt-param.l-nar-ordem:format = c-format-logical.
+ /* --- Fim traduá∆o FORM f-parametros --- */
+
+
+form tt-digita.conteudo  colon 10 format "x(12)" column-label "Comprador"
+     tt-digita.descricao format "x(20)" column-label "Descriá∆o"
+     with stream-io width 132 100 down no-box frame f-dig-comp.
+
+form tt-digita.conteudo  colon 10 format "x(09)" column-label "Fornecedor"
+     tt-digita.descricao format "x(20)" column-label "Descriá∆o"
+     with stream-io width 132 100 down no-box frame f-dig-fornec.
+
+form tt-digita.conteudo  colon 10 format "x(03)" column-label "Dep¢sito"
+     tt-digita.descricao format "x(20)" column-label "Descriá∆o"
+     with stream-io width 132 100 down no-box frame f-dig-depos.
+    
+/*aaa &if "{&FNC_MULTI_IDIOMA}" = "Yes" and '{&bf_mat_versao_ems}' >= '2.06' &then */
+        /*
+        FORM HEADER
+        "Item"           AT 1
+        "Descriá∆o"      AT 18
+        "Un"             AT 57
+        "Fam°lia"        AT 60
+        "Ordem"          AT 73
+        "Pedido"         AT 82
+        "Natureza"       AT 89
+        "Situaá∆o"       AT 100
+        "Ori"            AT 112
+        "Dt Emiss∆o"     AT 117
+        "Dep"            AT 129 SKIP
+        "GE"             AT 1
+        "Estab"          AT 4
+        "L/Entr"         AT 10
+        "Operaá∆o"       AT 17
+        "Cd Pag"         AT 26
+        "Conta"          AT 33
+        "UNeg"           AT 54
+        "Moeda"          AT 59
+        "Requisitante"   AT 69
+        "Comprador"      AT 82
+        "Emitente"       AT 96
+        "Nome Abrev"     AT 105
+        "GR"             AT 118
+        "Processo"       AT 121 SKIP
+        "Pa"             AT 4
+        "Quantidade"     AT 9
+        "Saldo"          AT 27
+        "Qtde Receb"     AT 35 
+        "Preáo Unit"     AT 51
+        "Vlr Mercadoria" AT 63
+        "% IPI"          AT 79
+        "Valor IPI"      AT 93     
+        "Total"          AT 113
+        "Dt Entr."       AT 119
+        "Sit"            AT 130 skip
+        "------------------------------------------------------------------------------------------------------------------------------------"
+        WITH STREAM-IO WIDTH 132 NO-BOX NO-LABEL page-top FRAME f-ordem-parc.
+        */
+/*aaa
+&else*/
+    form  header
+    "Item             Descriá∆o                              Un Fam°lia      Ordem    Pedido Natureza   Situaá∆o      Ori  Dt Emiss∆o Dep" skip
+    "GE Estab L/Entr Operaá∆o Cd Pag UNeg Moeda     Requisitante Comprador     Emitente Nome Abrev   GR Processo  Contrato" skip
+    "Conta                Descriá∆o                        Centro Custo         Descriá∆o                       " skip
+    "Pa     Quantidade         Saldo    Qtde Receb    Preáo Unit  Vlr Mercadoria  % IPI        Valor IPI             Total  Dt Entr.  Sit" skip
+    
+    "------------------------------------------------------------------------------------------------------------------------------------"
+    with stream-io width 132 no-box no-label frame f-ordem-parc.
+/*&endif*/
+
+form tt-impr-ordem.it-codigo      AT 1
+     tt-impr-ordem.desc-item      at 18  format "x(38)"
+     tt-impr-ordem.un             at 57 
+     tt-impr-ordem.fm-codigo      at 60
+     tt-impr-ordem.numero-ordem   at 69  format ">>>>>9,99"
+     tt-impr-ordem.num-pedido     at 79  format ">>>>>,>>9"
+     c-traducao-natureza          at 89  format "x(10)"
+     c-traducao-situacao          at 100 format "x(13)"
+     tt-impr-ordem.origem         at 114 
+     tt-impr-ordem.data-emissao   at 118
+     tt-impr-ordem.dep-almoxar    at 129 skip
+     tt-impr-ordem.ge-codigo      at 1
+     tt-impr-ordem.cod-estabel    at 4   FORMAT "x(05)"
+     tt-impr-ordem.end-entrega    at 10  FORMAT "x(06)"
+     tt-impr-ordem.op-codigo      to 24  FORMAT ">>>>>>>9"
+     tt-impr-ordem.cod-cond-pag   at 26  FORMAT ">>>>>9"
+     tt-impr-ordem.cod-unid-negoc at 33  FORMAT "x(3)"
+     c-desc-moeda                 at 38  FORMAT "x(09)"
+     tt-impr-ordem.requisitante   at 48 
+     tt-impr-ordem.cod-comprado   at 61 
+     tt-impr-ordem.cod-emitente   at 74  FORMAT ">>>>>>>>9"
+     tt-impr-ordem.nome-abrev     at 84
+     tt-impr-ordem.cod-gr-forn    at 97
+     tt-impr-ordem.nr-processo    at 100 
+     tt-impr-ordem.nr-contrato    at 109 skip
+     tt-impr-ordem.ct-codigo      at 01  FORMAT "x(20)"
+     c-ct-desc                    at 22  FORMAT "x(32)"
+     tt-impr-ordem.sc-codigo      at 55  FORMAT "x(20)"
+     c-sc-desc                    at 76  FORMAT "x(32)"
+     with stream-io no-label no-box width 132 frame f-ordem.
+
+form tt-impr-ordem.cod-estabel label "Estabelecimento" at 1 " - "
+     tt-impr-ordem.desc-estab no-label skip(1)
+     with stream-io width 132 side-labels no-box page-top frame f-estabel2.
+
+form tt-impr-ordem.parcela      at 1   format ">>9"
+     de-quantidade              at 4   format ">>>>>>>>9.9999"
+     de-quant-saldo             at 18  format ">>>>>>>>9.9999"
+     tt-impr-ordem.quant-receb  at 32  format ">>>>>>>>9.9999"
+     tt-impr-ordem.preco-unit   at 46  format ">>>>>>>>9.9999"
+     de-preco-merc              at 60  format ">>>>>>>>>,>>9.99"
+     tt-impr-ordem.aliquota-ipi at 76  c-ipi
+     de-valor-ipi               at 87  format ">>>>>>,>>9.99"
+     de-preco-total             at 100 format ">>>>>>>,>>>,>>9.99"
+     tt-impr-ordem.data-entrega at 119 format "99/99/9999"
+     c-sit-prazo                       format "x(03)" skip
+     with stream-io no-label no-box no-underline width 132 frame f-parcela.
+
+form tt-editor.conteudo at 40
+     with stream-io no-box no-label width 132 frame f-narrativa.
+
+form tt-impr-ordem.narrativa-item at 40
+     with stream-io no-box no-label width 132 frame f-narrativa2.
+
+form unid-neg-ordem.cod_unid_negoc at 17 format "x(4)"
+     unid-negoc.des-unid-negoc     at 23 format "x(50)"     
+     unid-neg-ordem.perc-unid-neg  at 74 format ">>9.9999"
+     with stream-io no-underline no-label no-box 64 down width 82 frame f-matriz-rat-uneg.
+
+form tt-impr-ordem.cod-estabel label "Estabelecimento" at 1 " - "
+     tt-impr-ordem.desc-estab no-label skip(1)
+     with stream-io width 132 side-labels no-box frame f-estabel.
+
+form skip(1) 
+     tt-impr-ordem.data-entrega label "Data Entrega" AT &if "{&FNC_MULTI_IDIOMA}" = "Yes" and '{&bf_mat_versao_ems}' >= '2.06' &then 2 &else 1 &endif SKIP(1) 
+     with stream-io width 132 side-labels no-box frame f-data.
+
+form skip(1)
+     de-saldo-ordem colon 70  label "Saldo em Aberto" skip
+     de-tot-ordem   colon 70  label "Total da Ordem" skip(1)   
+     with stream-io width 132 side-labels no-box frame f-tot-ordem.
+
+form de-saldo-estabel colon 70  label "Total Saldo do Estabelecimento" skip
+     de-tot-estabel   colon 70  label "Total Ordens do Estabelecimento" skip(1)   
+     with stream-io width 132 side-labels no-box frame f-tot-estabel.
+
+form de-saldo-geral colon 70  label "Total Geral dos Saldos" skip
+     de-tot-geral   colon 70  label "Total Geral das Ordens" skip(1)   
+     with stream-io width 132 side-labels no-box frame f-tot-geral.  
+
+form c-desc-labelsaldo-clas2 no-label format "x(35)" at 36 de-saldo-clas2 no-label at 72 skip
+     c-desc-labeltot-clas2   no-label format "x(35)" at 36 de-tot-clas2   no-label at 72 skip(1)   
+     with stream-io width 132 side-labels no-box frame f-tot-clas2.
+
+form tt-editor.conteudo at 40
+     with stream-io no-box no-label width 132 frame f-nar-ordem. 
+
+/* Traduá∆o das Frames */
+&if "{&FNC_MULTI_IDIOMA}" = "Yes" &then
+    RUN utp/ut-trfrrp.p (INPUT FRAME f-parametros:HANDLE).
+    RUN utp/ut-trfrrp.p (INPUT FRAME f-dig-comp:HANDLE).        
+    RUN utp/ut-trfrrp.p (INPUT FRAME f-dig-fornec:HANDLE).    
+    RUN utp/ut-trfrrp.p (INPUT FRAME f-dig-depos:HANDLE).
+    RUN utp/ut-trfrrp.p (INPUT FRAME f-ordem-parc:HANDLE).
+    RUN utp/ut-trfrrp.p (INPUT FRAME f-estabel2:HANDLE).    
+    RUN utp/ut-trfrrp.p (INPUT FRAME f-ordem:HANDLE).
+    RUN utp/ut-trfrrp.p (INPUT FRAME f-parcela:HANDLE).
+    RUN utp/ut-trfrrp.p (INPUT FRAME f-narrativa:HANDLE).
+    RUN utp/ut-trfrrp.p (INPUT FRAME f-narrativa2:HANDLE).
+    RUN utp/ut-trfrrp.p (INPUT FRAME f-estabel:HANDLE).    
+    RUN utp/ut-trfrrp.p (INPUT FRAME f-data:HANDLE).
+    RUN utp/ut-trfrrp.p (INPUT FRAME f-tot-ordem:HANDLE).
+    RUN utp/ut-trfrrp.p (INPUT FRAME f-tot-estabel:HANDLE).
+    RUN utp/ut-trfrrp.p (INPUT FRAME f-tot-geral:HANDLE).    
+    RUN utp/ut-trfrrp.p (INPUT FRAME f-tot-clas2:HANDLE).        
+    RUN utp/ut-trfrrp.p (INPUT FRAME f-nar-ordem:HANDLE).       
+    RUN utp/ut-trfrrp.p (INPUT FRAME f-matriz-rat-uneg:HANDLE).
+&endif 
+
+PROCEDURE pi-contas:
+    DEF INPUT-OUTPUT PARAM c-ct-codigo    AS CHARACTER NO-UNDO.
+    DEF INPUT-OUTPUT PARAM c-ct-desc      AS CHARACTER NO-UNDO.
+    DEF INPUT-OUTPUT PARAM c-cc-codigo    AS CHARACTER NO-UNDO.
+    DEF INPUT-OUTPUT PARAM c-cc-desc      AS CHARACTER NO-UNDO.
+    DEF INPUT        PARAM dt-transacao   AS DATE      NO-UNDO.
+
+    /* CONTA */
+    RUN pi_busca_dados_cta_ctbl IN h_api_cta_ctbl (INPUT        cod-empresa,          /* EMPRESA EMS2 */
+                                                   INPUT        "",                 /* PLANO DE CONTAS */
+                                                   INPUT-OUTPUT c-ct-codigo,        /* CONTA */
+                                                   INPUT        dt-transacao,       /* DATA TRANSACAO */   
+                                                   OUTPUT       c-ct-desc,          /* DESCRICAO CONTA */
+                                                   OUTPUT       v_num_tip_cta_ctbl, /* TIPO DA CONTA */
+                                                   OUTPUT       v_num_sit_cta_ctbl, /* SITUACAO DA CONTA */
+                                                   OUTPUT       v_ind_finalid_cta,  /* FINALIDADES DA CONTA */
+                                                   OUTPUT TABLE tt_log_erro).       /* ERROS */
+    if not can-find(first tt_log_erro) then do:
+        if c-ct-codigo <> "" then do:
+            run pi_retorna_formato_cta_ctbl in h_api_cta_ctbl (input  cod-empresa,            /* EMPRESA EMS2 */
+                                                               input  "",                   /* PLANO CONTAS */
+                                                               input  dt-transacao,         /* DATA DE TRANSACAO */
+                                                               output c-formato-conta,      /* FORMATO CONTA */
+                                                               output table tt_log_erro).   /* ERROS */
+            if c-formato-conta <> "" then assign c-ct-codigo = string(c-ct-codigo, c-formato-conta).
+        end.
+    end.
+
+    /* CENTRO CUSTO */
+    run pi_busca_dados_ccusto in h_api_ccusto (input  cod-empresa,            /* EMPRESA EMS2 */
+                                               input  "",                   /* CODIGO DO PLANO CCUSTO */
+                                               input  c-cc-codigo,          /* CCUSTO */
+                                               input  dt-transacao,         /* DATA DE TRANSACAO */
+                                               output c-cc-desc,            /* DESCRICAO DO CCUSTO */
+                                               output table tt_log_erro).   /* ERROS */
+
+    if not can-find(first tt_log_erro) then do:
+        if c-cc-codigo <> "" then do:
+            run pi_retorna_formato_ccusto in h_api_ccusto (input  cod-empresa,           /* EMPRESA EMS2 */
+                                                           input  "",                  /* PLANO CCUSTO */
+                                                           input  dt-transacao,        /* DATA DE TRANSACAO */
+                                                           output c-formato-ccusto,    /* FORMATO CCUSTO */
+                                                           output table tt_log_erro).  /* ERROS */
+            if c-formato-ccusto <> "" then assign c-cc-codigo = string(c-cc-codigo, c-formato-ccusto).
+        end.
+    end.
+
+END PROCEDURE.
+
+

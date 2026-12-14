@@ -1,0 +1,58 @@
+/***************************************************************************
+**
+**  Include : CC0415.i6 - Verifica Narrativa e Controla Quebra de Pagina
+**
+***************************************************************************/
+
+if  line-counter < 7 then do:
+    hide frame f-cabecalho.
+    page.
+    if  {3} = 0 then do:
+        page.
+        disp "0000.0000" @ {3}
+             ""          @ {4}
+             with frame {2}.
+    end.
+    else
+    if {1} then
+        disp {3}
+             {4}
+             {5}
+             with frame {2}.
+    disp c-lb-item    c-lb-descr
+         c-lb-un      c-lb-fami
+         c-lb-ordem   c-lb-pedido
+         c-lb-natur   c-lb-situac
+         c-lb-orig    c-lb-dt-emis
+         c-lb-dep     
+         c-lb-ge      c-lb-est
+         c-lb-le      c-lb-operac
+         c-lb-cpg     c-lb-conta
+         c-lb-requis  c-lb-compr
+         c-lb-fornec  c-lb-nome
+         c-lb-proc    c-lb-pa
+         c-lb-qtde    c-lb-saldo
+         c-lb-preco   c-lb-moeda
+         c-lb-merc    c-lb-ipi
+         c-lb-vl-ipi  c-lb-total
+         c-lb-entr    c-lb-sit
+         c-traco
+         with frame f-cabecalho.
+    assign i-contador-1 = 1.
+end.
+
+find last  b-prazo use-index ordem-sit
+    where b-prazo.numero-ordem =  ordem-compra.numero-ordem no-lock no-error.
+if  b-prazo.parcela = prazo-compra.parcela then do:
+    assign i-contador-2 = 2.
+    find first b-prazo use-index ordem-sit
+        where b-prazo.numero-ordem =  ordem-compra.numero-ordem no-lock no-error.
+    if  b-prazo.parcela = prazo-compra.parcela then do:
+        {ccp/escc0415.i7} /* Verifica Linhas da Narrativa */
+    end.
+    if  (62 - line-counter) < i-contador-2 then do:
+        page.
+        next.
+    end.
+end.
+

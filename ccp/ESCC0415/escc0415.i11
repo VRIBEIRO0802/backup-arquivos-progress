@@ -1,0 +1,35 @@
+/*******************************************************************************
+**
+**  Include: CC0415.i11 - Imprime as Linhas da Narrativa Item/Ordem
+**
+*******************************************************************************/
+
+if  tt-param.l-narrativa-item = yes then do:
+    find first narrativa
+        where narrativa.it-codigo = item.it-codigo no-lock no-error.
+    if  avail narrativa
+    and narrativa.descricao <> "" then do:
+        put unformatted
+            fill('-', 10) at 52 
+            c-lb-narra-it 
+            fill('-', 10).
+        run pi-print-editor (input narrativa.descricao, input 60).
+        for each tt-editor with stream-io frame f-narrativa-item:
+            disp tt-editor.conteudo with stream-io frame f-narrativa-item.
+            down with stream-io frame f-narrativa-item.
+        end.
+    end.
+end. 
+if tt-param.l-narrativa-ordem = yes and 
+   ordem-compra.narrativa <> "" then do:
+        put unformatted
+            fill('-', 14) at 52 
+            c-lb-narra-ord 
+            fill('-', 14).
+        run pi-print-editor (input ordem-compra.narrativa, input 60).
+        for each tt-editor with stream-io frame f-narrativa-ordem:
+            disp tt-editor.conteudo with stream-io frame f-narrativa-ordem.
+            down with stream-io frame f-narrativa-ordem.
+        end.   
+end.
+

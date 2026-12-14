@@ -1,0 +1,13 @@
+FOR EACH prazo-compra WHERE prazo-compra.nome-abrev      = ped-item.nome-abrev   AND
+                                    prazo-compra.PEDIDO-CLIEN    = ped-item.nr-pedcli    AND
+                                    prazo-compra.nr-sequencia    = ped-item.nr-sequencia AND
+                                    prazo-compra.it-codigo       = tt-estrutura.it-código NO-LOCK
+ 
+
+
+FOR EACH ord-prod WHERE ord-prod.nome-abrev     = ped-venda.nome-abrev  AND
+                                 ord-prod.nr-pedido      = ped-venda.nr-pedcli   AND
+                                 ord-prod.nr-sequencia   = ped-item.nr-sequencia AND
+                                 ord-prod.nr-ord-produ   = ord-prod.nr-ord-produ AND 
+                                 ord-prod.it-codigo      = tt-simulacao-estoque.it-codigo NO-LOCK
+ 

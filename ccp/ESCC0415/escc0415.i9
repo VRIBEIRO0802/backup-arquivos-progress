@@ -1,0 +1,33 @@
+/*******************************************************************************
+**
+**  INCLUDE: CC0415.I9 - Impressao dos Dados da Narrativa
+**
+*******************************************************************************/
+
+if  tt-param.l-narrativa-item = yes then do:
+    if  avail narrativa
+    and narrativa.descricao <> "" then do:
+        run pi-print-editor (input narrativa.descricao, input 60).
+        put fill('-', 10) at 52 format 'x(10)'
+            c-lb-narra-it       format 'x(36)'
+            fill('-', 10)       format 'x(10)'.
+        for each tt-editor with frame f-narrativa-item:
+            disp tt-editor.conteudo with frame f-narrativa-item.
+            down with frame f-narrativa-item.
+        end.
+    end.
+end. 
+if tt-param.l-narrativa-ordem = yes then do:    
+    if  ordem-compra.narrativa <> "" then do:
+        put fill('-', 14) at 52 format 'x(14)'
+            c-lb-narra-ord      format 'x(28)'
+            fill('-', 14)       format 'x(14)'.
+        run pi-print-editor (input ordem-compra.narrativa, input 60).
+        for each tt-editor with frame f-narrativa-ordem:
+            disp tt-editor.conteudo with frame f-narrativa-ordem.
+            down with frame f-narrativa-ordem.
+        end.
+    end.
+end.
+
+/* CC0415.I9 */

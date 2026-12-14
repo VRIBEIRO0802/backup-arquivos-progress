@@ -1,0 +1,231 @@
+/*******************************************************************************
+**
+**  Include: CC0415.i1 - Carrega temp-table com ordens … serem impressas.
+**
+*******************************************************************************/
+def var de-qtd-saldo               like prazo-compra.quant-saldo.
+
+for each ordem-compra no-lock
+   where ordem-compra.it-codigo        >= tt-param.c-item-i
+     and ordem-compra.it-codigo        <= tt-param.c-item-f
+     and ordem-compra.numero-ordem     >= tt-param.i-ordem-i
+     and ordem-compra.numero-ordem     <= tt-param.i-ordem-f 
+     and (IF NOT l-fornecedor THEN
+         ordem-compra.cod-emitente     >= tt-param.i-fornec-i AND
+         ordem-compra.cod-emitente     <= tt-param.i-fornec-f 
+         ELSE
+         ordem-compra.cod-emitente     >= 0 AND
+         ordem-compra.cod-emitente     <= 999999999)
+     and ordem-compra.cod-estabel      >= tt-param.c-estabelec-i
+     and ordem-compra.cod-estabel      <= tt-param.c-estabelec-f 
+     and (IF NOT l-comprador THEN
+          ((ordem-compra.cod-comprado  >= tt-param.c-comprador1-i AND
+            ordem-compra.cod-comprado  <= tt-param.c-comprador1-f) 
+            or
+           (ordem-compra.cod-comprado  >= tt-param.c-comprador2-i AND
+            ordem-compra.cod-comprado  <= tt-param.c-comprador2-f))
+          ELSE
+           ordem-compra.cod-comprado   >= "" AND
+           ordem-compra.cod-comprado   <= "ZZZZZZZZZZZZ")
+                                        
+     and ordem-compra.data-emissao     >= tt-param.da-emissao-i
+     and ordem-compra.data-emissao     <= tt-param.da-emissao-f
+     and ((ordem-compra.data-pedido    >= tt-param.da-pedido-i and 
+           ordem-compra.data-pedido    <= tt-param.da-pedido-f)
+          or  
+          ordem-compra.data-pedido      = ?)
+     and ordem-compra.requisitante     >= tt-param.c-requis-i
+     and ordem-compra.requisitante     <= tt-param.c-requis-f
+     and ordem-compra.nr-processo      >= tt-param.i-nr-processo-i
+     and ordem-compra.nr-processo      <= tt-param.i-nr-processo-f 
+     and &if '{&bf_mat_versao_ems}' >= '2.062' &then /* UN MAT Consultas e Relat¢rios */
+            (if tt-param.l-impr-mat-uneg then
+              ordem-compra.cod-unid-negoc >= "" and
+              ordem-compra.cod-unid-negoc <= "ZZZ" 
+            else
+              ordem-compra.cod-unid-negoc >= tt-param.c-unid-neg-i and
+              ordem-compra.cod-unid-negoc <= tt-param.c-unid-neg-f) 
+            and
+         &endif
+         
+         (IF l-deposito THEN
+            ordem-compra.dep-almoxar      >= "" and
+            ordem-compra.dep-almoxar      <= "ZZZ"
+         ELSE                                
+            ordem-compra.dep-almoxar      >= tt-param.c-depos-i 
+        and ordem-compra.dep-almoxar      <= tt-param.c-depos-f)
+        and ordem-compra.sc-codigo        >= tt-param.c-custo-i
+        and ordem-compra.sc-codigo        <= tt-param.c-custo-f
+        and ((ordem-compra.situacao        = 1 and tt-param.l-naocot)
+         or  (ordem-compra.situacao        = 3 and tt-param.l-cotada)
+         or  (ordem-compra.situacao        = 5 and tt-param.l-emcota)
+         or  (ordem-compra.situacao        = 2 and tt-param.l-confir)
+         or  (ordem-compra.situacao        = 4 and tt-param.l-elimin)
+         or  (ordem-compra.situacao        = 6 and tt-param.l-termin))
+        and ((ordem-compra.origem          = 1 and tt-param.l-manual)
+         or  (ordem-compra.origem          = 2 and tt-param.l-dep)
+         or  (ordem-compra.origem          = 3 and tt-param.l-indep)):
+    
+    /* UN MAT Consultas e Relat¢rios */
+    &if '{&bf_mat_versao_ems}' >= '2.062' &then
+        if tt-param.l-impr-mat-uneg then
+           if not can-find(first unid-neg-ordem 
+                           where unid-neg-ordem.numero-ordem = ordem-compra.numero-ordem) then
+              if ordem-compra.cod-unid-negoc < tt-param.c-unid-neg-i or
+                 ordem-compra.cod-unid-negoc > tt-param.c-unid-neg-f then
+                 next. 
+    &endif
+                                
+    if l-fornecedor then
+        if not can-find(first tt-digita where tt-digita.indicador = "fornecedor" and
+                                              tt-digita.conteudo  = string(ordem-compra.cod-emitente)) then next.
+    if l-comprador then
+        if not can-find(first tt-digita where tt-digita.indicador = "comprador" and
+                                              tt-digita.conteudo  = string(ordem-compra.cod-comprado)) then next.
+    if l-deposito then
+        if not can-find(first tt-digita where tt-digita.indicador = "deposito" and
+                                              tt-digita.conteudo  = string(ordem-compra.dep-almoxar))  then next.
+
+    find first emitente use-index codigo no-lock 
+         where emitente.cod-emitente = ordem-compra.cod-emitente
+           and emitente.cod-gr-forn >= tt-param.i-grupo-fornec-i
+           and emitente.cod-gr-forn <= tt-param.i-grupo-fornec-f
+           and emitente.nome-abrev  >= tt-param.c-nome-abrev-i
+           and emitente.nome-abrev  <= tt-param.c-nome-abrev-f
+           and emitente.identific   <> 1 no-error.
+    if not avail emitente then next.
+
+    find first item use-index codigo no-lock 
+         where item.it-codigo    = ordem-compra.it-codigo
+           and item.ge-codigo   >= tt-param.i-grupo-estoq-i
+           and item.ge-codigo   <= tt-param.i-grupo-estoq-f 
+           and ((item.fm-codigo   >= tt-param.c-familia1-i and
+                 item.fm-codigo   <= tt-param.c-familia1-f) 
+                or
+                (item.fm-codigo   >= tt-param.c-familia2-i and
+                 item.fm-codigo   <= tt-param.c-familia2-f))
+           and item.desc-item   >= tt-param.c-descricao-i
+           and item.desc-item   <= tt-param.c-descricao-f no-error.
+    if avail item then do:
+        find first item-mat no-lock 
+             where item-mat.it-codigo = item.it-codigo no-error.
+        if avail item-mat and item-mat.log-1 = yes then 
+             assign c-desc-item = substring(ordem-compra.narrativa,1,40).
+        else
+             assign c-desc-item = item.desc-item.
+    end.
+    else next.
+    
+    if  tt-param.l-desconsidera-cn
+    and ordem-compra.nr-contrato <> 0 then next.
+
+    find first estabelec    where estabelec.cod-estabel   = ordem-compra.cod-estabel no-lock no-error.
+    find first pedido-compr where pedido-compr.num-pedido = ordem-compra.num-pedido no-lock no-error.
+        
+    for each prazo-compra no-lock 
+       where prazo-compra.numero-ordem  = ordem-compra.numero-ordem 
+         and prazo-compra.data-entrega >= tt-param.da-entrega-i 
+         and prazo-compra.data-entrega <= tt-param.da-entrega-f 
+         and ((ordem-compra.situacao      = 1 and tt-param.l-naocot) or   
+              (ordem-compra.situacao  = 3 and tt-param.l-cotada) or   
+              (ordem-compra.situacao  = 5 and tt-param.l-emcota) or   
+              (ordem-compra.situacao  = 2 and tt-param.l-confir) or   
+              (ordem-compra.situacao  = 4 and tt-param.l-elimin) or   
+              (ordem-compra.situacao  = 6 and tt-param.l-termin)) 
+          by prazo-compra.parcela:
+          
+        IF ordem-compra.nr-contrato <> 0 THEN DO:
+            FOR FIRST item-contrat
+                 WHERE item-contrat.nr-contrato  = ordem-compra.nr-contrato
+                   AND item-contrat.num-seq-item = ordem-compra.num-seq-item NO-LOCK:
+                   
+                /* Medi‡Æo */
+                IF item-contrat.ind-tipo-control = 1 THEN DO:
+                    ASSIGN de-qtd-saldo = 0.
+                    
+                    FOR EACH medicao-contrat 
+                       WHERE medicao-contrat.nr-contrato  = item-contrat.nr-contrato
+                         AND medicao-contrat.num-seq-item = item-contrat.num-seq-item
+                         AND medicao-contrat.numero-ordem = ordem-compra.numero-ordem
+                         AND NOT medicao-contrat.log-rec-medicao NO-LOCK:    
+                        ASSIGN de-qtd-saldo = de-qtd-saldo + medicao-contrat.qtd-prevista.
+                    END.
+                END.
+                ELSE 
+                    ASSIGN de-qtd-saldo = prazo-compra.quant-saldo.       
+            END.
+        END.
+        ELSE 
+            ASSIGN de-qtd-saldo = prazo-compra.quant-saldo.
+            
+        IF ((de-qtd-saldo <= 0 and NOT tt-param.l-zero) or
+            (de-qtd-saldo  > 0 and prazo-compra.quantidade <> de-qtd-saldo and NOT tt-param.l-parcial) or
+            (de-qtd-saldo  > 0  and prazo-compra.quantidade = de-qtd-saldo and NOT tt-param.l-total)) THEN
+            NEXT.
+
+        CREATE tt-impr-ordem.
+        ASSIGN tt-impr-ordem.numero-ordem   = ordem-compra.numero-ordem  
+               tt-impr-ordem.cod-estabel    = ordem-compra.cod-estabel   
+               tt-impr-ordem.dep-almoxar    = ordem-compra.dep-almoxar   
+               tt-impr-ordem.cod-emitente   = ordem-compra.cod-emitente  
+               tt-impr-ordem.cod-comprado   = ordem-compra.cod-comprado     
+               tt-impr-ordem.requisitante   = ordem-compra.requisitante
+               /* UN MAT Consultas e Relat¢rios */
+               &if '{&bf_mat_versao_ems}' >= '2.062' &then
+               tt-impr-ordem.cod-unid-negoc = ordem-compra.cod-unid-negoc
+               &endif     
+               tt-impr-ordem.nr-processo    = ordem-compra.nr-processo      
+               tt-impr-ordem.it-codigo      = ordem-compra.it-codigo        
+               tt-impr-ordem.data-emissao   = ordem-compra.data-emissao     
+               tt-impr-ordem.num-pedido     = ordem-compra.num-pedido       
+               tt-impr-ordem.natureza       = ordem-compra.natureza         
+               tt-impr-ordem.origem         = ordem-compra.origem           
+               tt-impr-ordem.situacao       = prazo-compra.situacao         
+               tt-impr-ordem.op-codigo      = ordem-compra.op-codigo        
+               tt-impr-ordem.cod-cond-pag   = ordem-compra.cod-cond-pag     
+               tt-impr-ordem.ct-codigo      = ordem-compra.ct-codigo
+               tt-impr-ordem.sc-codigo      = ordem-compra.sc-codigo
+               tt-impr-ordem.narrativa      = ordem-compra.narrativa   
+               tt-impr-ordem.codigo-ipi     = ordem-compra.codigo-ipi  
+               tt-impr-ordem.preco-unit     = ordem-compra.preco-unit
+               tt-impr-ordem.aliquota-icm   = ordem-compra.aliquota-icm  
+               tt-impr-ordem.aliquota-ipi   = ordem-compra.aliquota-ipi
+               tt-impr-ordem.mo-codigo      = ordem-compra.mo-codigo   
+               tt-impr-ordem.perc-descto    = ordem-compra.perc-descto 
+               tt-impr-ordem.nr-contrato    = ordem-compra.nr-contrato
+               tt-impr-ordem.c-origem       = {ininc/i03in274.i 04 ordem-compra.origem}
+               tt-impr-ordem.c-situacao     = {ininc/i02in274.i 04 ordem-compra.situacao}
+               tt-impr-ordem.c-natureza     = {ininc/i01in274.i 04 ordem-compra.natureza}
+               tt-impr-ordem.desc-item      = c-desc-item
+               tt-impr-ordem.un             = ITEM.un
+               tt-impr-ordem.fm-codigo      = ITEM.fm-codigo
+               tt-impr-ordem.ge-codigo      = ITEM.ge-codigo
+               tt-impr-ordem.narrativa-item = ITEM.narrativa
+               tt-impr-ordem.nome-abrev     = emitente.nome-abrev
+               tt-impr-ordem.cod-gr-forn    = emitente.cod-gr-forn
+               tt-impr-ordem.desc-estab     = if avail estabelec then estabelec.nome else ""
+               tt-impr-ordem.end-entrega    = if avail pedido-compr then pedido-compr.end-entrega else ""
+               tt-impr-ordem.parcela        = prazo-compra.parcela
+               tt-impr-ordem.sit-prazo      = prazo-compra.situacao
+               tt-impr-ordem.c-sit-prazo    = {ininc/i02in274.i 04 prazo-compra.situacao}
+               tt-impr-ordem.data-entrega   = prazo-compra.data-entrega
+               tt-impr-ordem.data-orig      = prazo-compra.data-orig
+               tt-impr-ordem.quant-receb    = prazo-compra.quant-receb
+               tt-impr-ordem.quant-saldo    = de-qtd-saldo
+               tt-impr-ordem.quantidade     = prazo-compra.quantidade
+               /* RFP INSTI - ticket 3639 - 03/03/2023 */ 
+               tt-impr-ordem.data-atualiz   = ordem-compra.data-atualiz
+               tt-impr-ordem.hora-atualiz   = ordem-compra.hora-atualiz
+               tt-impr-ordem.dat-ordem      = ordem-compra.dat-ordem
+               tt-impr-ordem.usuario        = ordem-compra.usuario
+               tt-impr-ordem.data-pedido    = if avail pedido-compr then pedido-compr.data-pedido else ?.
+               
+        IF SUBSTRING(prazo-compra.char-1,1,1) = "S" THEN DO:
+            assign tt-impr-ordem.prazo-compra-enviada = c-sim.
+        END.
+        ELSE DO: 
+            assign tt-impr-ordem.prazo-compra-enviada = c-nao.
+        END.
+    end.
+end.
+

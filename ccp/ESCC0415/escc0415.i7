@@ -1,0 +1,21 @@
+/***************************************************************************
+**
+**  INCLUDE: CC0415.I7 - Verifica o Nr. de Linhas da Narrativa
+**
+***************************************************************************/
+
+assign i-contador-2 = 4.
+if  tt-param.l-narrativa-item = yes then do:
+    find first narrativa
+        where narrativa.it-codigo = item.it-codigo no-lock no-error.
+    if  avail narrativa then do:
+        if  narrativa.descricao <> "" then
+            assign i-contador-2 = i-contador-2 + narrativa.descricao:num-lines in frame f-editor-item.
+    end.
+end.
+if  tt-param.l-narrativa-ordem = yes and 
+    ordem-compra.narrativa <> "" then do:
+        assign i-contador-2 = i-contador-2 + ordem-compra.narrativa:num-lines in frame f-editor-ordem.   
+end.     
+
+/* CC0415.i7 */

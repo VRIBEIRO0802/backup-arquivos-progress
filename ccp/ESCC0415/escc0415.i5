@@ -1,0 +1,18 @@
+/***************************************************************************
+**
+**  INCLUDE: CC0415.I5 - Le Item
+**
+***************************************************************************/
+
+find item use-index codigo
+    where item.it-codigo    = ordem-compra.it-codigo
+    and   item.ge-codigo   >= tt-param.i-grupo-i
+    and   item.ge-codigo   <= tt-param.i-grupo-f
+    and   item.fm-codigo   >= tt-param.c-familia-i
+    and   item.fm-codigo   <= tt-param.c-familia-f
+    and   item.desc-item   >= tt-param.c-descricao-i
+    and   item.desc-item   <= tt-param.c-descricao-f
+    no-lock no-error.
+if  not avail item then  next.
+
+/* CC0415.I5 */

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <script>
+      // Mesmo cálculo dinâmico de <base> usado no projeto Angular —
+      // necessário porque a tela é publicada numa subpasta dentro do
+      // Datasul, não na raiz do domínio.
+      (function() {
+        var path = window.location.pathname;
+        var base = path.substring(0, path.lastIndexOf('/') + 1);
+        document.write('<base href="' + base + '" />');
+      })();
+    </script>
+    <title>Saldo de Estoque - PRP</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./src/main.tsx"></script>
+  </body>
+</html>

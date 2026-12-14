@@ -1,0 +1,10 @@
+# credenciais gravadas no codigo: nao enviar ao GitHub
+ftp/esft9991rp.p
+terceiros/GrupoMir/esp/Script de testes definitivo.p
+
+node_modules/
+dist/
+*.log
+~$*
+Thumbs.db
+desktop.ini

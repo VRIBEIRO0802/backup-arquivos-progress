@@ -1,0 +1,19 @@
+I8,A,001
+
+
+Q376,024
+q831
+rN
+S5
+D10
+ZT
+JF
+O
+R56,0
+f100
+N
+b233,15,Q,m2,s6,"#link_sharepoint#"
+A631,289,2,4,1,1,N,"CHAVE DE ACESSO ENVIADA POR E-MAIL"
+A527,370,2,2,2,2,N,"LISTA DE ITENS"
+A503,338,2,2,2,2,N,"#nome_caixa#"
+P1
